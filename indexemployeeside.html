@@ -1,0 +1,2032 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixi Employee Assistant</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
+      crossorigin="anonymous"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --primary-blue: #2f3e9e;
+        --primary-blue-hover: #1e2f80;
+        --secondary-blue: #4f6edb;
+        --accent-green: #22c55e;
+        --app-bg: #f7fafc;
+        --card-bg: #ffffff;
+        --soft-bg: #f1f5f9;
+        --soft-bg-2: #f3f4f6;
+        --border: #e5e7eb;
+        --border-strong: #cbd5e1;
+        --text-primary: #1f2937;
+        --text-secondary: #6b7280;
+        --text-muted: #94a3b8;
+        --error: #ef4444;
+        --focus-ring: rgba(47, 62, 158, 0.2);
+        --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+        --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.07);
+        --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.09);
+        --r-sm: 10px;
+        --r-md: 14px;
+        --r-lg: 24px;
+      }
+
+      body {
+        font-family: "Roboto", sans-serif;
+        background:
+          radial-gradient(
+            circle at 12% 18%,
+            rgba(79, 110, 219, 0.24),
+            transparent 32%
+          ),
+          radial-gradient(
+            circle at 88% 8%,
+            rgba(34, 197, 94, 0.13),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 72% 86%,
+            rgba(47, 62, 158, 0.18),
+            transparent 34%
+          ),
+          linear-gradient(135deg, #ffffff 0%, #f7fafc 42%, #eaf0ff 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+        overflow: hidden;
+        position: relative;
+        color: var(--text-primary);
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            circle at 22% 28%,
+            rgba(79, 110, 219, 0.18),
+            transparent 24%
+          ),
+          radial-gradient(
+            circle at 78% 36%,
+            rgba(255, 255, 255, 0.82),
+            transparent 26%
+          ),
+          radial-gradient(
+            circle at 48% 84%,
+            rgba(47, 62, 158, 0.12),
+            transparent 24%
+          );
+        filter: blur(42px);
+      }
+
+      button,
+      textarea {
+        font: inherit;
+      }
+
+      .bg-blobs,
+      .blob,
+      .sidebar-grid,
+      .sidebar-glow,
+      .particle {
+        display: none !important;
+        animation: none !important;
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 1120px;
+        height: 92vh;
+        max-height: 840px;
+        display: flex;
+        border-radius: var(--r-lg);
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        box-shadow: 0 26px 70px rgba(47, 62, 158, 0.14);
+        backdrop-filter: blur(18px);
+        position: relative;
+        z-index: 1;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        width: 288px;
+        flex-shrink: 0;
+        background: var(--card-bg);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .sidebar-inner {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 1.35rem 1rem;
+        gap: 0.45rem;
+        overflow-y: auto;
+      }
+
+      .sidebar-inner::-webkit-scrollbar,
+      .messages::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .sidebar-inner::-webkit-scrollbar-thumb,
+      .messages::-webkit-scrollbar-thumb {
+        background: var(--border-strong);
+        border-radius: 999px;
+      }
+
+      .sidebar-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.7rem;
+        padding: 0.25rem 0.5rem 1.15rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 0.55rem;
+      }
+
+      .brand-logo {
+        width: 100%;
+        min-height: 54px;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding: 0.7rem 0.75rem;
+      }
+
+      .brand-logo img {
+        display: block;
+        width: min(205px, 100%);
+        height: auto;
+        object-fit: contain;
+      }
+
+      .brand-text {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .brand-pill {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--primary-blue);
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .brand-text strong {
+        display: block;
+        font-family: "Poppins", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+
+      .brand-text span {
+        font-size: 0.66rem;
+        font-family: "Roboto", sans-serif;
+        color: var(--text-secondary);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .stat {
+        background: var(--app-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        padding: 0.65rem 0.4rem;
+        text-align: center;
+        animation: fadeUp 0.45s ease both;
+      }
+
+      .stat-val {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        line-height: 1;
+      }
+
+      .stat-key {
+        font-size: 0.58rem;
+        color: var(--text-secondary);
+        margin-top: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+
+      .s-label {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.62rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-secondary);
+        padding: 0.5rem 0.5rem 0.15rem;
+      }
+
+      .chip {
+        padding: 0.72rem 0.8rem;
+        border-radius: var(--r-sm);
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          border-color 0.18s ease;
+        background: transparent;
+        animation: fadeUp 0.4s ease both;
+      }
+
+      .chip:hover {
+        background: #eef4ff;
+        border-color: #d7e2ff;
+        transform: translateX(3px);
+      }
+
+      .chip h4 {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.18rem;
+      }
+
+      .chip p {
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .toll-strip {
+        margin-top: auto;
+        padding: 0.95rem;
+        background: #eef8f2;
+        border: 1px solid #cff3dc;
+        border-radius: var(--r-md);
+        text-align: left;
+      }
+
+      .toll-strip p {
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+        margin-bottom: 4px;
+        line-height: 1.35;
+      }
+
+      .toll-strip strong {
+        display: block;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.9rem;
+        color: #15803d;
+        margin-top: 2px;
+      }
+
+      /* MAIN */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--app-bg);
+        position: relative;
+        min-width: 0;
+      }
+
+      .topbar {
+        padding: 1rem 1.5rem;
+        background: var(--card-bg);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        gap: 1rem;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+      }
+
+      .status-orb {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--primary-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        font-size: 1.08rem;
+        box-shadow: 0 0 0 5px #eaf0ff;
+        flex-shrink: 0;
+      }
+
+      .topbar-title {
+        font-family: "Poppins", sans-serif;
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.01em;
+      }
+
+      .topbar-sub {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+      }
+
+      .online-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent-green);
+        margin-right: 5px;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14);
+      }
+
+      .topbar-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-shrink: 0;
+      }
+
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        border: 1px solid var(--border);
+        background: var(--soft-bg-2);
+        color: var(--text-secondary);
+        font-size: 0.86rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          color 0.18s ease,
+          border-color 0.18s ease;
+      }
+
+      .icon-btn:hover {
+        background: #eaf0ff;
+        color: var(--primary-blue);
+        border-color: #c8d4f8;
+        transform: translateY(-1px);
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 2rem 1.6rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+        scroll-behavior: smooth;
+      }
+
+      .welcome {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1.3rem 1rem;
+        animation: fadeUp 0.55s ease both;
+      }
+
+      .welcome-hero {
+        width: 100%;
+        max-width: 760px;
+        min-height: 238px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        margin-bottom: 1rem;
+        text-align: left;
+      }
+
+      .welcome-hero img.hero-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+      }
+
+      .welcome-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.98) 0%,
+            rgba(255, 255, 255, 0.88) 44%,
+            rgba(255, 255, 255, 0.28) 78%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(47, 62, 158, 0.06),
+            rgba(34, 197, 94, 0.04)
+          );
+      }
+
+      .welcome-hero-content {
+        position: relative;
+        z-index: 1;
+        width: min(58%, 430px);
+        padding: 1.45rem;
+      }
+
+      .welcome-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border: 1px solid #d7e2ff;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--primary-blue);
+        border-radius: 999px;
+        padding: 0.35rem 0.65rem;
+        font-family: "Poppins", sans-serif;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        margin-bottom: 0.85rem;
+      }
+
+      .welcome-kicker img {
+        width: 92px;
+        height: auto;
+        object-fit: contain;
+      }
+
+      .welcome h2 {
+        font-family: "Poppins", sans-serif;
+        font-size: clamp(1.55rem, 3vw, 2rem);
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.65rem;
+        letter-spacing: -0.03em;
+        max-width: 440px;
+      }
+
+      .welcome h2 em {
+        font-style: normal;
+        color: var(--primary-blue);
+      }
+
+      .welcome p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        max-width: 460px;
+        line-height: 1.7;
+        margin-bottom: 0;
+      }
+
+      .feature-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+        width: 100%;
+        max-width: 540px;
+      }
+
+      .feat {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--r-md);
+        padding: 0.75rem;
+        text-align: left;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          border-color 0.2s ease;
+        cursor: default;
+        box-shadow: var(--shadow-sm);
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        gap: 0.75rem;
+        align-items: center;
+      }
+
+      .feat:hover {
+        border-color: #c8d4f8;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .feat-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        background: #eaf0ff;
+        color: var(--primary-blue);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        overflow: hidden;
+      }
+
+      .feat-icon img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .feat h4 {
+        font-family: "Poppins", sans-serif;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.2rem;
+      }
+
+      .feat p {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+      }
+
+      .msg {
+        display: flex;
+        gap: 0.85rem;
+        animation: fadeUp 0.3s ease both;
+      }
+
+      .msg.user {
+        flex-direction: row-reverse;
+      }
+
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.84rem;
+        flex-shrink: 0;
+      }
+
+      .avatar.ai {
+        background: #eaf0ff;
+        color: var(--primary-blue);
+      }
+
+      .avatar.user {
+        background: var(--primary-blue);
+        color: #ffffff;
+      }
+
+      .bubble-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        max-width: 74%;
+      }
+
+      .msg.user .bubble-wrap {
+        align-items: flex-end;
+      }
+
+      .bubble {
+        padding: 0.9rem 1.05rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.65;
+        box-shadow: none;
+      }
+
+      .bubble.ai {
+        background: var(--soft-bg);
+        color: var(--text-primary);
+        border: 1px solid var(--border);
+      }
+
+      .bubble.user {
+        background: var(--primary-blue);
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      .bubble-meta {
+        font-size: 0.68rem;
+        color: var(--text-muted);
+        padding: 0 0.25rem;
+      }
+
+      .bubble-actions {
+        display: flex;
+        gap: 0.4rem;
+        padding: 0 0.25rem;
+        flex-wrap: wrap;
+      }
+
+      .act-btn {
+        padding: 0.34rem 0.7rem;
+        border-radius: 999px;
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        font-size: 0.7rem;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          color 0.18s ease,
+          border-color 0.18s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.32rem;
+      }
+
+      .act-btn:hover {
+        background: #eaf0ff;
+        color: var(--primary-blue);
+        border-color: #c8d4f8;
+        transform: translateY(-1px);
+      }
+
+      .act-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .act-btn.loading {
+        pointer-events: none;
+      }
+
+      .act-btn.loading i {
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .typing {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        animation: fadeUp 0.3s ease both;
+      }
+
+      .typing-bubble {
+        background: var(--soft-bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 0.9rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--secondary-blue);
+        animation: blink 1.4s infinite ease-in-out;
+      }
+
+      .dot:nth-child(2),
+      .voice-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .dot:nth-child(3),
+      .voice-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes blink {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.6);
+          opacity: 0.45;
+        }
+
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      /* INPUT BAR */
+      .inputbar {
+        padding: 1rem 1.5rem 1.15rem;
+        background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+        border-top: 1px solid var(--border);
+        box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.04);
+        flex-shrink: 0;
+      }
+
+      .lang-selector-bar {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        padding: 0.6rem 0.8rem;
+        background: #eaf0ff;
+        border: 1px solid #c8d4f8;
+        border-radius: var(--r-sm);
+        margin-bottom: 0.65rem;
+        animation: fadeUp 0.2s ease both;
+      }
+
+      .lang-selector-bar.visible {
+        display: flex;
+      }
+
+      .lang-selector-bar .lang-label {
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        font-weight: 500;
+      }
+
+      .lang-btn {
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-primary);
+        font-family: "Roboto", sans-serif;
+        font-size: 0.72rem;
+        padding: 0.25rem 0.7rem;
+        border-radius: 999px;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          color 0.15s ease;
+        white-space: nowrap;
+        margin-right: 5px;
+      }
+
+      .lang-btn:hover {
+        background: #f8fafc;
+        border-color: var(--secondary-blue);
+        color: var(--primary-blue);
+      }
+
+      .lang-btn.active {
+        background: var(--primary-blue);
+        border-color: var(--primary-blue);
+        color: #ffffff;
+        font-weight: 700;
+      }
+
+      .voice-status-banner {
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.8rem;
+        background: #ecfdf5;
+        border: 1px solid #bbf7d0;
+        border-radius: var(--r-sm);
+        margin-bottom: 0.65rem;
+        font-size: 0.75rem;
+        color: #15803d;
+      }
+
+      .voice-status-banner.visible {
+        display: flex;
+      }
+
+      .voice-dots {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+      }
+
+      .voice-dot {
+        width: 5px;
+        height: 5px;
+        background: var(--accent-green);
+        border-radius: 50%;
+        animation: blink 1.2s infinite ease-in-out both;
+      }
+
+      .input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        width: min(100%, 860px);
+        margin: 0 auto;
+        background: var(--card-bg);
+        border: 1px solid #d7e2ff;
+        border-radius: 22px;
+        padding: 0.62rem 0.68rem 0.62rem 0.78rem;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease,
+          transform 0.2s ease;
+        box-shadow: 0 12px 28px rgba(47, 62, 158, 0.08);
+      }
+
+      .input-wrap::before {
+        content: "Pixi";
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 32px;
+        padding: 0 0.68rem;
+        border-radius: 999px;
+        background: #eaf0ff;
+        color: var(--primary-blue);
+        font-family: "Poppins", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .input-wrap:focus-within {
+        border-color: var(--primary-blue);
+        box-shadow:
+          0 0 0 4px var(--focus-ring),
+          0 14px 34px rgba(47, 62, 158, 0.12);
+        transform: translateY(-1px);
+      }
+
+      textarea#chatInput {
+        flex: 1;
+        resize: none;
+        background: transparent;
+        border: none;
+        outline: none;
+        font-family: "Roboto", sans-serif;
+        font-size: 0.92rem;
+        color: var(--text-primary);
+        line-height: 1.55;
+        max-height: 132px;
+        min-height: 38px;
+        padding: 0.48rem 0 0.38rem;
+      }
+
+      textarea#chatInput::placeholder {
+        color: #7c8db5;
+      }
+
+      .send-btn,
+      .mic-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          background 0.2s ease,
+          box-shadow 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .send-btn {
+        background: var(--primary-blue);
+        border: none;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(47, 62, 158, 0.18);
+      }
+
+      .send-btn:hover {
+        background: var(--primary-blue-hover);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(47, 62, 158, 0.22);
+      }
+
+      .send-btn:active,
+      .mic-btn:active {
+        transform: scale(0.97);
+      }
+
+      .mic-btn {
+        background: var(--primary-blue);
+        border: 1px solid var(--primary-blue);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(47, 62, 158, 0.16);
+      }
+
+      .mic-btn:hover {
+        background: var(--primary-blue-hover);
+        border-color: var(--primary-blue-hover);
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 22px rgba(47, 62, 158, 0.22);
+      }
+
+      .mic-btn.recording {
+        background: var(--error);
+        border-color: var(--error);
+        color: #ffffff;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
+        animation: micPulse 1s ease-in-out infinite;
+      }
+
+      @keyframes micPulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);
+        }
+
+        50% {
+          box-shadow: 0 0 0 8px rgba(239, 68, 68, 0.08);
+        }
+      }
+
+      .input-hint {
+        width: fit-content;
+        margin: 0.65rem auto 0;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        text-align: center;
+        font-size: 0.68rem;
+        color: var(--text-secondary);
+        box-shadow: var(--shadow-sm);
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 900px) {
+        .shell {
+          max-width: 100%;
+        }
+
+        .sidebar {
+          width: 260px;
+        }
+
+        .messages {
+          padding: 1.6rem 1.25rem;
+        }
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 0.75rem;
+        }
+
+        .sidebar {
+          display: none;
+        }
+
+        .shell {
+          height: calc(100vh - 1.5rem);
+          max-height: none;
+          border-radius: 18px;
+        }
+
+        .topbar {
+          padding: 0.9rem 1rem;
+        }
+
+        .status-orb {
+          width: 40px;
+          height: 40px;
+          font-size: 0.95rem;
+        }
+
+        .topbar-title {
+          font-size: 1rem;
+        }
+
+        .topbar-sub {
+          font-size: 0.7rem;
+        }
+
+        .messages {
+          padding: 1.25rem 1rem;
+          gap: 1.1rem;
+        }
+
+        .welcome {
+          padding: 1.5rem 0.25rem;
+        }
+
+        .welcome-hero {
+          min-height: 286px;
+        }
+
+        .welcome-hero::after {
+          background:
+            linear-gradient(
+              180deg,
+              rgba(255, 255, 255, 0.98) 0%,
+              rgba(255, 255, 255, 0.9) 58%,
+              rgba(255, 255, 255, 0.5) 100%
+            ),
+            linear-gradient(
+              180deg,
+              rgba(47, 62, 158, 0.07),
+              rgba(34, 197, 94, 0.05)
+            );
+        }
+
+        .welcome-hero-content {
+          width: 100%;
+          padding: 1.15rem;
+        }
+
+        .feature-row {
+          grid-template-columns: 1fr;
+          max-width: 360px;
+        }
+
+        .bubble-wrap {
+          max-width: 84%;
+        }
+
+        .inputbar {
+          padding: 0.85rem;
+        }
+
+        .input-wrap {
+          border-radius: 18px;
+          padding: 0.55rem;
+        }
+
+        .input-wrap::before {
+          display: none;
+        }
+      }
+
+      @media (max-width: 420px) {
+        body {
+          padding: 0;
+        }
+
+        .shell {
+          height: 100vh;
+          border-radius: 0;
+          border-left: none;
+          border-right: none;
+        }
+
+        .topbar-actions {
+          gap: 0.35rem;
+        }
+
+        .icon-btn {
+          width: 36px;
+          height: 36px;
+        }
+
+        .topbar-sub {
+          display: none;
+        }
+
+        .welcome-hero {
+          min-height: 312px;
+          border-radius: 18px;
+        }
+
+        .welcome-kicker img {
+          width: 76px;
+        }
+
+        .feat {
+          grid-template-columns: 52px 1fr;
+        }
+
+        .feat-icon {
+          width: 52px;
+          height: 52px;
+        }
+
+        .bubble-wrap {
+          max-width: 88%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="bg-blobs">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+    </div>
+
+    <div class="shell">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sidebar-grid"></div>
+        <div class="sidebar-glow"></div>
+        <div class="sidebar-inner">
+          <div class="sidebar-brand">
+            <div class="brand-logo">
+              <img
+                src="assets/peerless/peerless-logo.webp"
+                alt="Peerless Hospital"
+              />
+            </div>
+            <div class="brand-text">
+              <div class="brand-pill">EMP</div>
+              <div>
+                <strong>Pixi Employee Assistant</strong>
+                <span>AI Assistant</span>
+              </div>
+            </div>
+          </div>
+          <div class="stat-strip">
+            <div class="stat" style="animation-delay: 0.1s">
+              <div class="stat-val">24/7</div>
+              <div class="stat-key">Support</div>
+            </div>
+            <div class="stat" style="animation-delay: 0.2s">
+              <div class="stat-val">Self</div>
+              <div class="stat-key">Service</div>
+            </div>
+            <div class="stat" style="animation-delay: 0.3s">
+              <div class="stat-val">Secure</div>
+              <div class="stat-key">Access</div>
+            </div>
+          </div>
+          <div class="s-label">Employee Helpdesk</div>
+          <div
+            class="chip"
+            data-prompt="How do I apply for leave and check my leave balance?"
+            style="animation-delay: 0.05s"
+          >
+            <h4>Apply for Leave</h4>
+            <p>Leave balance and request help</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I check my attendance and request a correction if something is wrong?"
+            style="animation-delay: 0.1s"
+          >
+            <h4>Check Attendance</h4>
+            <p>View logs and correction steps</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I download or ask about my salary slip?"
+            style="animation-delay: 0.15s"
+          >
+            <h4>Salary Slip</h4>
+            <p>Payslip and payroll questions</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I request HR documents such as employment letters or ID-related documents?"
+            style="animation-delay: 0.2s"
+          >
+            <h4>HR Documents</h4>
+            <p>Letters, forms, and certificates</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="I am a new employee. What onboarding steps should I complete?"
+            style="animation-delay: 0.25s"
+          >
+            <h4>Onboarding Help</h4>
+            <p>Joining steps and first-week help</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I raise a workplace grievance or escalation confidentially?"
+            style="animation-delay: 0.3s"
+          >
+            <h4>Raise Grievance</h4>
+            <p>Escalation and support guidance</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I update my employee profile, contact details, or bank details?"
+            style="animation-delay: 0.35s"
+          >
+            <h4>My Profile</h4>
+            <p>Update personal and bank details</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="How can I check my shift schedule or ask about roster changes?"
+            style="animation-delay: 0.4s"
+          >
+            <h4>Shift Schedule</h4>
+            <p>Roster and duty timing help</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="Which employee policies should I know about leave, conduct, attendance, and safety?"
+            style="animation-delay: 0.45s"
+          >
+            <h4>Policy Questions</h4>
+            <p>Leave, conduct, attendance, safety</p>
+          </div>
+          <div
+            class="chip"
+            data-prompt="What employee benefits can I ask HR about?"
+            style="animation-delay: 0.5s"
+          >
+            <h4>Benefits Help</h4>
+            <p>Coverage, claims, and eligibility</p>
+          </div>
+          <div class="toll-strip">
+            <p><i class="fas fa-headset"></i>&nbsp; Pixi Employee Assistant</p>
+            <strong>Employee Self-Service</strong>
+            <p style="font-size: 0.61rem; margin-top: 3px; color: #6b7280">
+              Leave &nbsp;·&nbsp; Salary &nbsp;·&nbsp; Documents
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <div class="status-orb"><i class="fas fa-user-md"></i></div>
+            <div>
+              <div class="topbar-title">Pixi Employee Assistant</div>
+              <div class="topbar-sub">
+                <span class="online-dot"></span>Online for employee support
+              </div>
+            </div>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-btn" id="clearBtn" title="Reset chat">
+              <i class="fas fa-redo"></i>
+            </button>
+            <button
+              class="icon-btn"
+              title="Call us"
+              onclick="
+                alert('Contact the HR desk for urgent employee support.')
+              "
+            >
+              <i class="fas fa-phone-alt"></i>
+            </button>
+          </div>
+        </header>
+
+        <div class="messages" id="chatMessages">
+          <div class="welcome" id="welcomeScreen">
+            <div class="welcome-hero">
+              <img
+                class="hero-img"
+                src="assets/peerless/peerless-banner.webp"
+                alt="Peerless Hospital care team"
+              />
+              <div class="welcome-hero-content">
+                <div class="welcome-kicker">
+                  <img
+                    src="assets/peerless/peerless-logo.webp"
+                    alt="Peerless Hospital"
+                  />
+                  Pixi Employee Assistant
+                </div>
+                <h2>How Can I <em>Help You</em> Today</h2>
+                <p>
+                  Use this assistant to apply for leave, check attendance, ask
+                  about salary slips, request HR documents, get onboarding help,
+                  understand policies, or raise a grievance.
+                </p>
+              </div>
+            </div>
+            <div class="feature-row">
+              <div class="feat">
+                <div class="feat-icon">
+                  <img src="assets/peerless/appointment.webp" alt="" />
+                </div>
+                <div>
+                  <h4>Leave &amp; Attendance</h4>
+                  <p>Apply, check balance, and correct logs</p>
+                </div>
+              </div>
+              <div class="feat">
+                <div class="feat-icon">
+                  <img src="assets/peerless/payment.webp" alt="" />
+                </div>
+                <div>
+                  <h4>Salary Slip</h4>
+                  <p>Payslip, deductions, and payroll help</p>
+                </div>
+              </div>
+              <div class="feat">
+                <div class="feat-icon">
+                  <img src="assets/peerless/reports.webp" alt="" />
+                </div>
+                <div>
+                  <h4>HR Documents</h4>
+                  <p>Request letters, certificates, and forms</p>
+                </div>
+              </div>
+              <div class="feat">
+                <div class="feat-icon">
+                  <img src="assets/peerless/teleconsultation.webp" alt="" />
+                </div>
+                <div>
+                  <h4>Policy &amp; Grievance</h4>
+                  <p>Ask policy questions or raise concerns</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputbar">
+          <!-- Language selector (shown when mic tapped with no text) -->
+          <div class="lang-selector-bar" id="langSelectorBar">
+            <span class="lang-label">Speak in:</span>
+            <div id="langBtns"></div>
+          </div>
+
+          <!-- Voice status banner -->
+          <div class="voice-status-banner" id="voiceStatusBanner">
+            <div class="voice-dots">
+              <div class="voice-dot"></div>
+              <div class="voice-dot"></div>
+              <div class="voice-dot"></div>
+            </div>
+            <span id="voiceStatusText">Listening…</span>
+          </div>
+
+          <div class="input-wrap">
+            <textarea
+              id="chatInput"
+              placeholder="Ask Pixi about leave, salary slip, attendance, documents..."
+              rows="1"
+            ></textarea>
+            <button class="send-btn" id="sendBtn" style="display: none">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+            <button class="mic-btn" id="micBtn" title="Speak your question">
+              <i class="fas fa-microphone"></i>
+            </button>
+          </div>
+          <p class="input-hint">
+            Tap mic to speak &nbsp;·&nbsp; Type &amp; press Enter to send
+          </p>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      /* ── API endpoints ── */
+      const PIXI_CHAT_API =
+        "https://pixi-chatbot.vercel.app/pixi-hrms-peerless-employee";
+
+      const BENGALI_TTS_API = "https://pixi-chatbot-steel.vercel.app/bn-tts";
+      const HINDI_TTS_API = "https://pixi-chatbot-steel.vercel.app/hi-tts";
+      const ENGLISH_TTS_API = "https://pixi-chatbot-steel.vercel.app/en-tts";
+
+      /* ── Supported languages ── */
+      const LANGUAGES = [
+        { code: "en-IN", label: "English", full: "English", langCode: "en" },
+        { code: "bn-IN", label: "বাংলা", full: "Bengali", langCode: "ben" },
+        { code: "hi-IN", label: "हिन्दी", full: "Hindi", langCode: "hi" },
+      ];
+      let selectedLang = LANGUAGES[0];
+
+      /* ── Sidebar particles ── */
+      const sidebar = document.querySelector(".sidebar");
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const size = 2 + Math.random() * 4;
+        p.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;animation-duration:${6 + Math.random() * 10}s;animation-delay:${-Math.random() * 14}s;`;
+        sidebar.appendChild(p);
+      }
+
+      const chatMessages = document.getElementById("chatMessages");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const micBtn = document.getElementById("micBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const langSelectorBar = document.getElementById("langSelectorBar");
+      const langBtnsContainer = document.getElementById("langBtns");
+      const voiceStatusBanner = document.getElementById("voiceStatusBanner");
+      const voiceStatusText = document.getElementById("voiceStatusText");
+
+      let isProcessing = false;
+      let isRecording = false;
+      let finalTranscript = "";
+      let recognition = null;
+      let awaitingLanguagePick = false;
+
+      /* ── Build language buttons ── */
+      LANGUAGES.forEach((lang) => {
+        const btn = document.createElement("button");
+        btn.className =
+          "lang-btn" + (lang.code === selectedLang.code ? " active" : "");
+        btn.title = lang.full;
+        btn.textContent = lang.label;
+        btn.addEventListener("click", () => {
+          selectedLang = lang;
+          document
+            .querySelectorAll(".lang-btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (awaitingLanguagePick && !isRecording) {
+            awaitingLanguagePick = false;
+            startRecognition();
+            return;
+          }
+          // If already recording, restart with new language
+          if (isRecording) {
+            stopRecognition(false);
+            setTimeout(startRecognition, 150);
+          }
+        });
+        langBtnsContainer.appendChild(btn);
+      });
+
+      /* ── Mic ↔ Send toggle ── */
+      function showSend() {
+        sendBtn.style.display = "";
+        micBtn.style.display = "none";
+      }
+      function showMic() {
+        sendBtn.style.display = "none";
+        micBtn.style.display = "";
+      }
+
+      chatInput.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = Math.min(this.scrollHeight, 120) + "px";
+        if (this.value.trim().length > 0) showSend();
+        else showMic();
+      });
+
+      /* ── Speech Recognition ── */
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      function startRecognition() {
+        if (!SpeechRecognition) {
+          alert(
+            "Voice input is not supported in this browser. Please use Chrome.",
+          );
+          return;
+        }
+        finalTranscript = chatInput.value.trim()
+          ? chatInput.value.trim() + " "
+          : "";
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = selectedLang.code;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          micBtn.classList.add("recording");
+          micBtn.innerHTML = '<i class="fas fa-stop"></i>';
+          micBtn.title = "Stop recording";
+          voiceStatusBanner.classList.add("visible");
+          voiceStatusText.textContent = `Listening in ${selectedLang.full}… speak now`;
+          chatInput.placeholder = "";
+        };
+
+        recognition.onresult = (e) => {
+          let interim = "";
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const t = e.results[i][0].transcript;
+            if (e.results[i].isFinal) finalTranscript += t + " ";
+            else interim += t;
+          }
+          chatInput.value = finalTranscript + interim;
+          chatInput.style.height = "auto";
+          chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + "px";
+        };
+
+        recognition.onerror = (e) => {
+          voiceStatusText.textContent = `Error: ${e.error}. Tap mic to retry.`;
+          setTimeout(() => stopRecognition(true), 1500);
+        };
+
+        recognition.onend = () => {
+          // Auto-restart to keep continuous listening
+          if (isRecording) {
+            try {
+              recognition.start();
+            } catch (err) {
+              stopRecognition(true);
+            }
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (e) {
+          console.error("Could not start recognition:", e);
+        }
+      }
+
+      function stopRecognition(hideLangBar) {
+        if (recognition) {
+          recognition.onend = null;
+          recognition.stop();
+          recognition = null;
+        }
+        isRecording = false;
+        awaitingLanguagePick = false;
+        micBtn.classList.remove("recording");
+        micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        micBtn.title = "Speak your question";
+        voiceStatusBanner.classList.remove("visible");
+        if (hideLangBar) langSelectorBar.classList.remove("visible");
+        chatInput.placeholder =
+          "Ask Pixi about leave, salary slip, attendance, documents...";
+        chatInput.value = chatInput.value.trim();
+        // If text was captured, show send button
+        if (chatInput.value.trim()) showSend();
+        else showMic();
+      }
+
+      /* ── Mic button click ── */
+      micBtn.addEventListener("click", () => {
+        if (isRecording) {
+          // Stop and send if there's text
+          stopRecognition(true);
+          const captured = chatInput.value.trim();
+          if (captured)
+            setTimeout(() => {
+              send();
+              showMic();
+            }, 200);
+          return;
+        }
+        const hasText = chatInput.value.trim().length > 0;
+        if (hasText) {
+          // If there's already text, just start listening (append mode)
+          langSelectorBar.classList.add("visible");
+          startRecognition();
+        } else {
+          // Show language picker first, then start after a language is chosen
+          langSelectorBar.classList.add("visible");
+          awaitingLanguagePick = true;
+          voiceStatusBanner.classList.add("visible");
+          voiceStatusText.textContent = "Select language, then speak.";
+        }
+      });
+
+      /* ── Keyboard / button send ── */
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey && !isProcessing) {
+          e.preventDefault();
+          if (isRecording) stopRecognition(true);
+          send();
+        }
+      });
+      sendBtn.addEventListener("click", send);
+      clearBtn.addEventListener("click", resetChat);
+
+      document.querySelectorAll(".chip").forEach((c) => {
+        c.addEventListener("click", () => {
+          if (isProcessing) return;
+          appendUser(c.dataset.prompt);
+          fetchAI(c.dataset.prompt);
+        });
+      });
+
+      /* ── Helpers ── */
+      function now() {
+        const d = new Date();
+        let h = d.getHours(),
+          m = String(d.getMinutes()).padStart(2, "0");
+        const ap = h >= 12 ? "PM" : "AM";
+        h = h % 12 || 12;
+        return `${h}:${m} ${ap}`;
+      }
+      function scrollBottom() {
+        chatMessages.scrollTo({
+          top: chatMessages.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+      function hideWelcome() {
+        const w = document.getElementById("welcomeScreen");
+        if (w) w.remove();
+      }
+      function escapeHtml(t) {
+        return t
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      const welcomeHTML = `
+    <div class="welcome" id="welcomeScreen">
+      <div class="welcome-hero">
+        <img class="hero-img" src="assets/peerless/peerless-banner.webp" alt="Peerless Hospital care team" />
+        <div class="welcome-hero-content">
+          <div class="welcome-kicker"><img src="assets/peerless/peerless-logo.webp" alt="Peerless Hospital" /> Pixi Employee Assistant</div>
+          <h2>Employee Help with <em>Clarity</em></h2>
+          <p>Use this assistant to apply for leave, check attendance, ask about salary slips, request HR documents, get onboarding help, understand policies, or raise a grievance.</p>
+        </div>
+      </div>
+      <div class="feature-row">
+        <div class="feat"><div class="feat-icon"><img src="assets/peerless/appointment.webp" alt="" /></div><div><h4>Leave &amp; Attendance</h4><p>Apply, check balance, and correct logs</p></div></div>
+        <div class="feat"><div class="feat-icon"><img src="assets/peerless/payment.webp" alt="" /></div><div><h4>Salary Slip</h4><p>Payslip, deductions, and payroll help</p></div></div>
+        <div class="feat"><div class="feat-icon"><img src="assets/peerless/reports.webp" alt="" /></div><div><h4>HR Documents</h4><p>Request letters, certificates, and forms</p></div></div>
+        <div class="feat"><div class="feat-icon"><img src="assets/peerless/teleconsultation.webp" alt="" /></div><div><h4>Policy &amp; Grievance</h4><p>Ask policy questions or raise concerns</p></div></div>
+      </div>
+    </div>`;
+
+      function resetChat() {
+        stopAllTTS();
+        chatMessages.innerHTML = welcomeHTML;
+        chatInput.value = "";
+        chatInput.style.height = "auto";
+        isProcessing = false;
+        langSelectorBar.classList.remove("visible");
+        voiceStatusBanner.classList.remove("visible");
+        if (isRecording) stopRecognition(true);
+      }
+
+      let ttsRequestId = 0;
+
+      function stopAllTTS(exceptPlayBtn = null) {
+        ttsRequestId++;
+        speechSynthesis.cancel();
+        document.querySelectorAll(".tts-play-btn").forEach((b) => {
+          if (b === exceptPlayBtn) return;
+          if (b._audioEl) {
+            b._audioEl.pause();
+            b._audioEl.currentTime = 0;
+            b._audioEl = null;
+          }
+          b.innerHTML = '<i class="fas fa-play"></i> Listen';
+        });
+        document.querySelectorAll(".tts-stop-btn").forEach((b) => {
+          const linkedPlayBtn = b.parentElement?.querySelector(".tts-play-btn");
+          if (linkedPlayBtn !== exceptPlayBtn) b.style.display = "none";
+        });
+      }
+
+      window.addEventListener("pagehide", () => stopAllTTS());
+      window.addEventListener("beforeunload", () => stopAllTTS());
+
+      function appendUser(text) {
+        hideWelcome();
+        const el = document.createElement("div");
+        el.className = "msg user";
+        el.innerHTML = `<div class="avatar user"><i class="fas fa-user"></i></div><div class="bubble-wrap"><div class="bubble user">${escapeHtml(text)}</div><div class="bubble-meta">${now()}</div></div>`;
+        chatMessages.appendChild(el);
+        scrollBottom();
+      }
+
+      function showTyping() {
+        const el = document.createElement("div");
+        el.className = "typing";
+        el.id = "typingEl";
+        el.innerHTML = `<div class="avatar ai"><i class="fas fa-robot"></i></div><div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+        chatMessages.appendChild(el);
+        scrollBottom();
+      }
+      function removeTyping() {
+        const el = document.getElementById("typingEl");
+        if (el) el.remove();
+      }
+
+      function playBrowserTTS(text, playBtn, stopBtn) {
+        const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+
+        function setPlaying() {
+          playBtn.classList.remove("loading");
+          playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+          stopBtn.style.display = "";
+        }
+        function setStopped() {
+          playBtn.classList.remove("loading");
+          playBtn.innerHTML = '<i class="fas fa-play"></i> Listen';
+          stopBtn.style.display = "none";
+        }
+
+        sentences.forEach((sentence) => {
+          const utt = new SpeechSynthesisUtterance(sentence.trim());
+          if (ttsVoice) utt.voice = ttsVoice;
+          utt.lang = ttsVoice?.lang || "en-IN";
+          utt.rate = 1;
+          utt.pitch = 1.1;
+          utt.volume = 1;
+          utt.onstart = () => setPlaying();
+          utt.onend = () => {
+            if (!speechSynthesis.speaking) setStopped();
+          };
+          utt.onerror = () => setStopped();
+          speechSynthesis.speak(utt);
+        });
+      }
+
+      function getTtsApiForLang(langCode = "en") {
+        const code = (langCode || "en").toLowerCase();
+        if (code.startsWith("hi")) return HINDI_TTS_API;
+        if (code.startsWith("en")) return ENGLISH_TTS_API;
+        return BENGALI_TTS_API;
+      }
+
+      /* ── API TTS (fallback to browser speechSynthesis) ── */
+      async function playApiTTS(text, playBtn, stopBtn, langCode = "en") {
+        const requestId = ++ttsRequestId;
+        playBtn.classList.add("loading");
+        playBtn.innerHTML = '<i class="fas fa-spinner"></i> Loading…';
+        stopBtn.style.display = "none";
+
+        try {
+          const ttsUrl = new URL(getTtsApiForLang(langCode));
+          ttsUrl.searchParams.set("text", text);
+
+          const res = await fetch(ttsUrl.toString(), {
+            method: "GET",
+          });
+          if (!res.ok) throw new Error(`TTS API error: ${res.status}`);
+          const audioBlob = await res.blob();
+          if (requestId !== ttsRequestId) return;
+          const audioUrl = URL.createObjectURL(audioBlob);
+          const audioEl = new Audio(audioUrl);
+          playBtn._audioEl = audioEl;
+          stopBtn._audioEl = audioEl;
+
+          audioEl.onplay = () => {
+            playBtn.classList.remove("loading");
+            playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            stopBtn.style.display = "";
+            playBtn._audioEl = audioEl;
+            stopBtn._audioEl = audioEl;
+          };
+          audioEl.onended = audioEl.onerror = () => {
+            URL.revokeObjectURL(audioUrl);
+            playBtn.classList.remove("loading");
+            playBtn.innerHTML = '<i class="fas fa-play"></i> Listen';
+            stopBtn.style.display = "none";
+            playBtn._audioEl = null;
+            stopBtn._audioEl = null;
+          };
+          if (requestId !== ttsRequestId) {
+            URL.revokeObjectURL(audioUrl);
+            return;
+          }
+          audioEl.play();
+        } catch (err) {
+          if (requestId !== ttsRequestId) return;
+          console.warn("TTS API failed, using browser fallback:", err);
+          speechSynthesis.cancel();
+          playBrowserTTS(text, playBtn, stopBtn);
+        }
+      }
+
+      /* ── Browser TTS voices ── */
+      let ttsVoice = null;
+      const VOICE_PRIORITY = [
+        "Google हिन्दी",
+        "Lekha",
+        "Veena",
+        "Google UK English Female",
+        "Microsoft Heera",
+        "Microsoft Zira",
+        "Samantha",
+        "Google US English",
+      ];
+
+      function loadVoices() {
+        const voices = speechSynthesis.getVoices();
+        if (!voices.length) return;
+        for (const name of VOICE_PRIORITY) {
+          const match = voices.find((v) => v.name.includes(name));
+          if (match) {
+            ttsVoice = match;
+            break;
+          }
+        }
+        if (!ttsVoice) {
+          ttsVoice =
+            voices.find((v) => v.lang === "en-IN") ||
+            voices.find(
+              (v) =>
+                v.lang.startsWith("en") &&
+                v.name.toLowerCase().includes("female"),
+            ) ||
+            voices.find((v) => v.lang.startsWith("en")) ||
+            voices[0];
+        }
+      }
+      speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+
+      /* ── appendAI ── */
+      function appendAI(rawText, langCode) {
+        removeTyping();
+
+        const html = rawText
+          .replace(/\*\*(.*?)\*\*/g, "$1")
+          .replace(/\*(.*?)\*/g, "$1")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/#{1,6}\s+/g, "")
+          .replace(/^\s*[-*•]\s+/gm, "• ")
+          .replace(/\|.*\|/g, "")
+          .replace(/[-]{3,}/g, "")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+
+        const cleanText = html
+          .replace(/•/g, "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+        const isBengali = langCode === "ben";
+
+        const el = document.createElement("div");
+        el.className = "msg";
+        el.innerHTML = `
+      <div class="avatar ai"><i class="fas fa-robot"></i></div>
+      <div class="bubble-wrap">
+        <div class="bubble ai" id="tBubble"></div>
+        <div class="bubble-meta">${now()}${isBengali ? ' &nbsp;·&nbsp; <span style="font-size:0.65rem;color:var(--primary-blue)">বাংলা</span>' : ""}</div>
+        <div class="bubble-actions">
+          <button class="act-btn copy-btn"><i class="far fa-copy"></i> Copy</button>
+          <button class="act-btn"><i class="far fa-thumbs-up"></i> Helpful</button>
+          <button class="act-btn tts-play-btn" title="Listen"><i class="fas fa-play"></i> Listen</button>
+          <button class="act-btn tts-stop-btn" title="Stop" style="display:none"><i class="fas fa-stop"></i> Stop</button>
+        </div>
+      </div>`;
+        chatMessages.appendChild(el);
+        const bubble = el.querySelector("#tBubble");
+        bubble.removeAttribute("id");
+        const playBtn = el.querySelector(".tts-play-btn");
+        const stopBtn = el.querySelector(".tts-stop-btn");
+
+        // Typewriter
+        let i = 0;
+        const type = () => {
+          if (i < html.length) {
+            if (html[i] === "\n") bubble.innerHTML += "<br>";
+            else bubble.appendChild(document.createTextNode(html[i]));
+            i++;
+            scrollBottom();
+            setTimeout(type, 18);
+          } else {
+            isProcessing = false;
+          }
+        };
+        type();
+
+        // Copy
+        el.querySelector(".copy-btn").addEventListener("click", function () {
+          navigator.clipboard.writeText(bubble.innerText).then(() => {
+            this.innerHTML = '<i class="fas fa-check"></i> Copied';
+            setTimeout(() => {
+              this.innerHTML = '<i class="far fa-copy"></i> Copy';
+            }, 1800);
+          });
+        });
+
+        // TTS (API first, browser fallback)
+        playBtn.addEventListener("click", () => {
+          stopAllTTS(playBtn);
+          if (playBtn._audioEl) {
+            const audio = playBtn._audioEl;
+            if (!audio.paused) {
+              audio.pause();
+              playBtn.innerHTML = '<i class="fas fa-play"></i> Resume';
+            } else {
+              audio.play();
+              playBtn.innerHTML = '<i class="fas fa-pause"></i> Pause';
+            }
+            return;
+          }
+
+          playApiTTS(cleanText, playBtn, stopBtn, langCode);
+        });
+
+        stopBtn.addEventListener("click", () => {
+          if (playBtn._audioEl) {
+            playBtn._audioEl.pause();
+            playBtn._audioEl.currentTime = 0;
+            playBtn._audioEl = null;
+          }
+          speechSynthesis.cancel();
+          playBtn.classList.remove("loading");
+          playBtn.innerHTML = '<i class="fas fa-play"></i> Listen';
+          stopBtn.style.display = "none";
+        });
+      }
+
+      /* ── Send ── */
+      function send() {
+        const text = chatInput.value.trim();
+        if (!text || isProcessing) return;
+        appendUser(text);
+        chatInput.value = "";
+        chatInput.style.height = "auto";
+        finalTranscript = "";
+        langSelectorBar.classList.remove("visible");
+        voiceStatusBanner.classList.remove("visible");
+        showMic();
+        fetchAI(text);
+      }
+
+      /* ── Fetch AI response ── */
+      async function fetchAI(message) {
+        isProcessing = true;
+        showTyping();
+        try {
+          const res = await fetch(PIXI_CHAT_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: message }),
+          });
+          if (!res.ok)
+            throw new Error(`Server responded with status ${res.status}`);
+          const data = await res.json();
+          const reply =
+            data?.assistantReply ||
+            "I'm sorry, I couldn't process that. Please contact the HR desk.";
+          const langCode = data?.langCode || "en";
+          appendAI(reply, langCode);
+        } catch (err) {
+          removeTyping();
+          const el = document.createElement("div");
+          el.className = "msg";
+          el.innerHTML = `<div class="avatar ai"><i class="fas fa-robot"></i></div><div class="bubble-wrap"><div class="bubble ai" style="color:#DC2626;">Something went wrong. Please check the server or contact the HR desk.</div><div class="bubble-meta">${now()}</div></div>`;
+          chatMessages.appendChild(el);
+          scrollBottom();
+          isProcessing = false;
+        }
+      }
+    </script>
+  </body>
+</html>
